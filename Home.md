@@ -8,7 +8,7 @@ It is a software that makes it easier to implement control law theory (feedback,
 ## What do I need to know to use it?
 It is written in *vanilla* C++, so you only need basic understanding of Object Oriented programming. The names of variables and methods should be intuitive for the control engineer, so general familiarity with concept from control theory would be very helpful. 
 
-## How it works? (in brief)
+## How does it work? (in brief)
 The code is structured around 3 classes; sensors, actuators and SIMO.
 * The sensor class contains all the methods needed to use a specific sensor. For example, which pin to read, how to convert the digital readout into an actual measure in Amp, V, mm, what is the error in that measure etc.
 * The actuator class contains the methods to control a single input actuator. For example, the formula to convert the wanted output into PWM, how to initialize the actuator, or what constitutes a *safe stop*.
@@ -19,3 +19,5 @@ In the best case, you only need to implement the state equation and control law.
 1. Sensor: derive you class from either DigitalS or AnalogS. You need to implement the methods: interpret, maxValue, minValue and Units. 
 2. Actuator: 
 3. Simo: 
+
+## Code Philosophy
