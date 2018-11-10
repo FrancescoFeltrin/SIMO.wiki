@@ -1,0 +1,16 @@
+##Welcome to the **S**ingle (control) **I**nput **M**ultiple **O**uput Wiki 
+Please don't steal this, it's for my PhD work. 
+
+## What it is and what it does
+It is a software that makes it easier to implement control law theory (feedback, PID, optimal control, kalman filter etc) on micro controller . Although it is tested on Arduino it is very general and can be easily ported to other platforms. 
+
+## What do I need to know to use it?
+It is written in *vanilla* C++, so you only need basic understanding of the core concept of Object Oriented programming. The classes and variables are named to be intuitive for the control engineer, so general familiarity with concept from control theory would be very helpful. 
+
+## How it works? (in brief)
+The code is structured around 3 classes; sensors, actuators and SIMO.
+* The sensor class contains all the methods needed to use a type of sensor. For example, which pin to read, how to convert the digital readout into a the actual measure in Amp, V, mm etc.
+*  The actuator class contains the methods to control a single input actuator (
+
+
+## First implementation guide
