@@ -1,17 +1,21 @@
 ## Welcome to the **S**ingle (control) **I**nput **M**ultiple **O**uput Wiki 
-As in, I have only one actuator (e.g. a DC motor) and I am measuring the multiple outputs it produces (such as RPM, drawn current, temperature etc) to control it.  
+As in, I have a Single actuator (e.g. a DC motor) and I am measuring the Multiple Outputs it produces (such as RPM, drawn current, temperature etc) in order to control it.  
 Please don't steal this, it's for my PhD work. 
 
 ## What it is and what it does
-It is a software that makes it easier to implement control law theory (feedback, PID, optimal control, kalman filter etc) on micro controller . Although it is tested on Arduino it, it can be easily ported to other platforms. 
+It is a software that makes it easier to implement control law theory (feedback, PID, optimal control, Kalman filter etc) on micro controller. Although it is tested on Arduino it, it can be easily ported to other platforms. 
 
 ## What do I need to know to use it?
-It is written in *vanilla* C++, so you only need basic understanding of Object Oriented programming. The classes and variables are named to be intuitive for the control engineer, so general familiarity with concept from control theory would be very helpful. 
+It is written in *vanilla* C++, so you only need basic understanding of Object Oriented programming. The names of variables and methods should be intuitive for the control engineer, so general familiarity with concept from control theory would be very helpful. 
 
 ## How it works? (in brief)
 The code is structured around 3 classes; sensors, actuators and SIMO.
-* The sensor class contains all the methods needed to use a type of sensor. For example, which pin to read, how to convert the digital readout into a the actual measure in Amp, V, mm etc.
+* The sensor class contains all the methods needed to use a specific sensor. For example, which pin to read, how to convert the digital readout into an actual measure in Amp, V, mm, what is the error in that measure etc.
 * The actuator class contains the methods to control a single input actuator. For example, the formula to convert the wanted output into PWM, how to initialize the actuator, or what constitutes a *safe stop*.
-* The Simo class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom over the implementation of the state, state equation, control law etc. What Simo provides are the common (and bit boring) details such as *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling etc.
+* The Simo class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom and responsibility over the choice of the state, implementation of the state equation, control law etc. What Simo provides are the common (and bit boring) details. For example routines to *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling, fault detection, basic text interface from serial terminal etc.
 
 ## First implementation guide
+In the best case, you only need to implement the state equation and control law. In the worst case, you also need to implement your sensors, your actuator etc. 
+1. Sensor: derive you class from either DigitalS or AnalogS. You need to implement the methods: interpret, maxValue, minValue and Units. 
+2. Actuator: 
+3. Simo: 
