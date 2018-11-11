@@ -15,38 +15,47 @@ The code is structured around 3 classes; sensors, actuators and SIMO.
 * The Simo class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom and responsibility over the choice of the state, implementation of the state equation, control law etc. What Simo provides are the common (and bit boring) details. For example routines to *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling, fault detection, basic text interface from serial terminal etc.
 
 ## First implementation guide
-The standard use of the Simo class in an arduino environment could be the following: 
+A standard example where you might Simo is to finely control the rpm of motor, while monitoring current to prevent burn out. In this code (for arduino), you set everything up and then control the RPM using the serial interface. 
+ 
 ```c++
 #include"Simo.h" 
 
-int pinRpmS      = 1;
-int pinCurrent   = 2;
-int pinBrushless = 3;
-int targetRPM = 500;
-float controlCommand = 0;
+int pinRpmS          =   1;
+int pinCurrent       =   2;
+int pinBrushless     =   3;
+int targetRPM        = 500;
+float controlCommand =   0;
 
-RpmS rpmSensor1(pinRpmS,"Sensor Rpm");
+RpmS     rpmSensor1(pinRpmS,"Sensor Rpm");
 CurrentS currentSensor1(pinCurrent, "Sensor Amp");
+Esc      brushlessMotor(pinBrushless);
 
-Esc brushlessMotor(pinBrushless);
-Simo myDcEngine();
+Simo myEngine();
 
 void setup{
-   myDcEngine = Simo(brushless,rpmSensor1);
-   myDcEngine.addSensor(currentSensor1);
-   myDcEngine.setTargetState(targetRPM);
+   myEngine = Simo(brushless,rpmSensor1);
+   myEngine.addSensor(currentSensor1);
+   myEngine.setTargetState(targetRPM);
+   Serial.begin(9600);  
 }
 
 void loop(){
-   myDcEngine.getMeasuraments(); //reads all sensors and saves them in "currentmeasure"
-   myDcEngine.estimateTrueState(); //updates the state of the system based on previous measurements
-   controlCommand = myDcEngine.computeControlInput(); //input to reach "targetRPM" using current state
-   myDcEngine.applyControlInput( controlCommand ); 
+   if(Serial.available()>0){ //single value Dyn Char
+      targetRPM = Serial.parseInt();
+      myEngine.setTargetState(targetRPM);
+      Serial.print("Simo: recieved: ");
+      Serial.println(targetRPM);
+   }
+   myEngine.getMeasuraments(); //reads all sensors and saves them in "currentmeasure"
+   myEngine.estimateTrueState(); //updates the state of the system based on previous measurements
+   controlCommand = myEngine.computeControlInput(); //input to reach "targetRPM" using current state
+   myEngine.applyControlInput( controlCommand ); 
 }
 
 ```
 
-In the best case, you only need to implement the state equation and control law. In the worst case, you also need to implement your sensors and your actuator. 
+In the best case, you only need to implement the control law, state equation and observer. To do so, you need to derive only the Simo class. However, typically you will need also to implement your sensors and your actuator. 
+
 1. Sensor: derive your class from either DigitalS or AnalogS. You need to implement some methods. 
 ```c++
 class MySensor: public AnalogS{ //or ":public DigitalS"
