@@ -26,15 +26,15 @@ int pinBrushless     =   3;
 int targetRPM        = 500;
 float controlCommand =   0;
 
-RpmS     rpmSensor1(pinRpmS,"Sensor Rpm");
-CurrentS currentSensor1(pinCurrent, "Sensor Amp");
+RpmS     rpmSensor(pinRpmS,"Sensor Rpm");
+CurrentS currentSensor(pinCurrent, "Sensor Amp");
 Esc      brushlessMotor(pinBrushless);
 
 MySimo myEngine();
 
 void setup{
-   myEngine = MySimo(brushless,rpmSensor1);
-   myEngine.addSensor(currentSensor1);
+   myEngine = MySimo(brushless,rpmSensor);
+   myEngine.addSensor(currentSensor);
    myEngine.setTargetState(targetRPM);
    Serial.begin(9600);  
 }
