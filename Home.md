@@ -16,8 +16,26 @@ The code is structured around 3 classes; sensors, actuators and SIMO.
 
 ## First implementation guide
 In the best case, you only need to implement the state equation and control law. In the worst case, you also need to implement your sensors, your actuator etc. 
-1. Sensor: derive you class from either DigitalS or AnalogS. You need to implement the methods: interpret, maxValue, minValue and Units. 
+1. Sensor: derive you class from either DigitalS or AnalogS. You need to implement some methods. 
+```c++
+class MySensor: public AnalogS{ //or ":public DigitalS"
+public:
+  MySensor(int pin,string Id);
+  // readRaw() is implemented in base class
+  virtual data interpret(const data &) const;
+  virtual int minValue() const;
+  virtual int maxValue() const;
+  virtual string unit() const;
+  // id()  is implemented in base class
+};
+```
+* `readRaw()` should be the quick way to read an input, so no interpretation of what "518 bit on pin 6" might mean. For analog and digital pin is already implemented (but you can overwrite it).
+* `interpret()` translates the bit value to its meaning, like 518 bit -> 55°C. You need to implement it. 
+* `minValue()` and `maxValue()` refer to the min and max interpreted value that you think are reasonable ( like -20°C + 120°C). These values are used as sanity check; if the reading from a sensor is outside its max min value, Simo will think that it is broken or defective and ignore it. 
+ 
 2. Actuator: 
+
+
 3. Simo: 
 
 ## Code Philosophy
