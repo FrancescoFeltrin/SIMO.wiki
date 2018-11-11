@@ -15,10 +15,10 @@ The code is structured around 3 classes; sensors, actuators and SIMO.
 * The Simo class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom and responsibility over the choice of the state, implementation of the state equation, control law etc. What Simo provides are the common (and bit boring) details. For example routines to *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling, fault detection, basic text interface from serial terminal etc.
 
 ## First implementation guide
-A standard example where you might Simo is to finely control the rpm of motor, while monitoring current to prevent burn out. In this code (for arduino), you set everything up and then control the RPM using the serial interface. 
+A standard use for Simo is to finely control the rpm of motor, while monitoring current to prevent burn out. In this code (for arduino), you set everything up and then control the RPM using the serial interface. It uses a generic class *MySimo* which is derived from Simo (and therefore inherits all the good bits ).
  
 ```c++
-#include"Simo.h" 
+#include"MySimo.h" 
 
 int pinRpmS          =   1;
 int pinCurrent       =   2;
@@ -30,10 +30,10 @@ RpmS     rpmSensor1(pinRpmS,"Sensor Rpm");
 CurrentS currentSensor1(pinCurrent, "Sensor Amp");
 Esc      brushlessMotor(pinBrushless);
 
-Simo myEngine();
+MySimo myEngine();
 
 void setup{
-   myEngine = Simo(brushless,rpmSensor1);
+   myEngine = MySimo(brushless,rpmSensor1);
    myEngine.addSensor(currentSensor1);
    myEngine.setTargetState(targetRPM);
    Serial.begin(9600);  
@@ -43,7 +43,7 @@ void loop(){
    if(Serial.available()>0){ //single value Dyn Char
       targetRPM = Serial.parseInt();
       myEngine.setTargetState(targetRPM);
-      Serial.print("Simo: recieved: ");
+      Serial.print("MySimo: recieved: ");
       Serial.println(targetRPM);
    }
    myEngine.getMeasuraments(); //reads all sensors and saves them in "currentmeasure"
