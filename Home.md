@@ -15,6 +15,37 @@ The code is structured around 3 classes; sensors, actuators and SIMO.
 * The Simo class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom and responsibility over the choice of the state, implementation of the state equation, control law etc. What Simo provides are the common (and bit boring) details. For example routines to *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling, fault detection, basic text interface from serial terminal etc.
 
 ## First implementation guide
+The standard use of the Simo class in an arduino environment could be the following: 
+```c++
+#include"Simo.h" 
+
+int pinRpmS      = 1;
+int pinCurrent   = 2;
+int pinBrushless = 3;
+int targetRPM = 500;
+float controlCommand = 0;
+
+RpmS rpmSensor1(pinRpmS,"Sensor Rpm");
+CurrentS currentSensor1(pinCurrent, "Sensor Amp");
+
+Esc brushlessMotor(pinBrushless);
+Simo myDcEngine();
+
+void setup{
+   myDcEngine = Simo(brushless,rpmSensor1);
+   myDcEngine.addSensor(currentSensor1);
+   myDcEngine.setTargetState(targetRPM);
+}
+
+void loop(){
+   myDcEngine.getMeasuraments(); //reads all sensors and saves them in "currentmeasure"
+   myDcEngine.estimateTrueState(); //updates the state of the system based on previous measurements
+   controlCommand = myDcEngine.computeControlInput(); //input to reach "targetRPM" using current state
+   myDcEngine.applyControlInput( controlCommand ); 
+}
+
+```
+
 In the best case, you only need to implement the state equation and control law. In the worst case, you also need to implement your sensors and your actuator. 
 1. Sensor: derive your class from either DigitalS or AnalogS. You need to implement some methods. 
 ```c++
@@ -29,7 +60,7 @@ public:
   // id()  is implemented in base class
 };
 ```
-* `readRaw()` should be the quick way to read an input, so no interpretation of what "518 bit on pin 6" might mean. For analog and digital pin is already implemented (but you can overwrite it).
+* `readRaw()` should be the quick way to read an input, so no interpretation of what "518 bit on pin 2" might mean. For analog and digital pin is already implemented (but you can overwrite it).
 * `interpret()` translates the bit value to its meaning, like 518 bit -> 55°C. You need to implement it. 
 * `minValue()` and `maxValue()` refer to the min and max interpreted value that you think are reasonable ( like -20°C + 120°C). These values are used as sanity check; if the reading from a sensor is outside its max min value, Simo will think that it is broken or defective and ignore it. 
  
