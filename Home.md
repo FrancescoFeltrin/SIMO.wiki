@@ -15,7 +15,7 @@ The code is structured around 3 classes; sensors, actuators and SIMO.
 * The Simo class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom and responsibility over the choice of the state, implementation of the state equation, control law etc. What Simo provides are the common (and bit boring) details. For example routines to *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling, fault detection, basic text interface from serial terminal etc.
 
 ## First implementation guide
-A standard use for Simo is to finely control the rpm of motor, while monitoring current to prevent burn out. In this code (for arduino), you set everything up and then control the RPM using the serial interface. It uses a generic class *MySimo* which is derived from Simo (and therefore inherits all the good bits ).
+An example of a standard use is the fine control the rpm of a motor, while monitoring current to prevent burn out. In this code (written in Arduino style), you set everything up and then control the RPM using the serial interface. It uses a generic class *MySimo* which is derived from Simo (and therefore inherits all the good bits ).
  
 ```c++
 #include"MySimo.h" 
@@ -26,11 +26,11 @@ int pinBrushless     =   3;
 int targetRPM        = 500;
 float controlCommand =   0;
 
-RpmS     rpmSensor(pinRpmS,"Sensor Rpm");
-CurrentS currentSensor(pinCurrent, "Sensor Amp");
-Esc      brushlessMotor(pinBrushless);
+RpmS     rpmSensor(pinRpmS,"Sensor Rpm");         //derived from Sensor
+CurrentS currentSensor(pinCurrent, "Sensor Amp"); //derived from Sensor
+Esc      brushlessMotor(pinBrushless);            //derived from Actuator
 
-MySimo myEngine();
+MySimo myEngine();                                //derived from Simo
 
 void setup{
    myEngine = MySimo(brushless,rpmSensor);
@@ -54,7 +54,7 @@ void loop(){
 
 ```
 
-In the best case, you only need to implement the control law, state equation and observer. To do so, you need to derive only the Simo class. However, typically you will need also to implement your sensors and your actuator. 
+Ideally, you would only need to implement the control law, state equation and observer. To do so, you need to derive only the Simo class. However, typically you will need also to implement your sensors and your actuator. 
 
 1. Sensor: derive your class from either DigitalS or AnalogS. You need to implement some methods. 
 ```c++
