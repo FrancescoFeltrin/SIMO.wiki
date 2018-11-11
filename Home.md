@@ -15,8 +15,8 @@ The code is structured around 3 classes; sensors, actuators and SIMO.
 * The Simo class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom and responsibility over the choice of the state, implementation of the state equation, control law etc. What Simo provides are the common (and bit boring) details. For example routines to *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling, fault detection, basic text interface from serial terminal etc.
 
 ## First implementation guide
-In the best case, you only need to implement the state equation and control law. In the worst case, you also need to implement your sensors, your actuator etc. 
-1. Sensor: derive you class from either DigitalS or AnalogS. You need to implement some methods. 
+In the best case, you only need to implement the state equation and control law. In the worst case, you also need to implement your sensors and your actuator. 
+1. Sensor: derive your class from either DigitalS or AnalogS. You need to implement some methods. 
 ```c++
 class MySensor: public AnalogS{ //or ":public DigitalS"
 public:
@@ -35,8 +35,44 @@ public:
  
 2. Actuator: 
 
+```c++
+class MyActuator: public Actuator{
+public:
+  MyActuator();
+  virtual void initialize();
 
-3. Simo: 
+  virtual void command(float); //from inputMin() to inputMax()
+  virtual float inputMin() const;
+  virtual float inputMax() const;
+  virtual string commandUnit(); // for display purposes
+
+  virtual void safeHold(); // in case of minor failure, this methods is called
+  virtual void safeStop(); // in case of sever failure
+};
+```
+* `initialize()` is called to bring the actuator online. 
+*  `command()` is used order the actuator to do something. The assumption is that the output is increasing in the range inputMin, inputMax. For ex: `engineDC.command(100)` the motor to reach 100 rpm. 
+
+3. Simo: You need to implement the following
+
+```c++
+class MySimo: public Simo{
+public:
+  MySimo(Actuator &, Sensor &);
+  virtual float computeControlInput(const vector<data> & targetState) const;
+  virtual vector<data> integrateStateEq(const vector<data>& state,const unsigned int & Dt_ms) const;  
+  virtual vector<data> observeState(const vector<data> & state) const; //returns expected measurements
+  virtual vector<data> stateObserver() const; //Do whatever you need to estimate the state from measurements
+  virtual void checkForFailureSigns(const vector<data> & expectedMeasure);
+  virtual bool functionalTest(); //return true if all is well
+};
+```
+* `computeControlInput()` implement the contorl law to get closed to the targetState. Current state is provided by the function `MySimo.currentState()`, defined in base class. 
+* `integrateStateEq()` open loop estimation of the state after `Dt_ms` milliseconds, assuming initial state = `state`
+* `observeState()` using the provided state, returns the expected measurement vector.  
+* `stateObserver()` opposite `observeState()`; from measurements it estimates the state of the system (like a Kalman filter)
+* `checkForFailureSigns()` compares the measurements obtain from the sensors with the ones you expect to read. If there is a BIG difference, you can implement safe guards here. 
+* `functionalTest()` implements a quick check to verify everything still works well. Is called after reboots etc
 
 ## Code Philosophy
 The core attributes I use to write the code are the following: must be **general**, must be **reliable**, as **understandable** as possible, as efficient possible. **In this order of priority**. 
