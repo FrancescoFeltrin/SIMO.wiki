@@ -9,10 +9,10 @@ It is a software that makes it easier to implement control law theory (feedback,
 It is written in *vanilla* C++, so you only need basic understanding of Object Oriented programming. The names of variables and methods should be intuitive for the control engineer, so general familiarity with concept from control theory would be very helpful. 
 
 ## How does it work? (in brief)
-The code is structured around 3 classes; sensors, actuators and SIMO.
-* The sensor class contains all the methods needed to use a specific sensor. For example, which pin to read, how to convert the digital readout into an actual measure in Amp, V, mm, what is the error in that measure etc.
-* The actuator class contains the methods to control a single input actuator. For example, the formula to convert the wanted output into PWM, how to initialize the actuator, or what constitutes a *safe stop*.
-* The Simo class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom and responsibility over the choice of the state, implementation of the state equation, control law etc. What Simo provides are the common (and bit boring) details. For example routines to *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling, fault detection, basic text interface from serial terminal etc.
+The code is structured around 3 classes; Sensors, Actuators and Simo.
+* The Sensor class contains the methods needed to use a specific sensor. For example, which pin to read, how to convert the digital readout into an actual measure in Amp, V, mm, what is the error in that measure etc.
+* The Actuator class contains the methods to control a single input actuator. For example, the maximum and minimum signals accepted as input command, an abstract interface to command it or a *safe stop* routine.
+* The SimoN class uses the sensors and the actuator attached to it to reach a desired state. You will have complete freedom and responsibility over the choice of the state, implementation of the state equation, control law etc. What SimoN provides are the common (and bit boring) details. For example routines to *read all sensors at the same time*, error propagation in the measurements, timestamps, memory handling, fault detection, basic text interface from serial terminal etc.
 
 ## First implementation guide
 An example of a standard use is the fine control the rpm of a motor, while monitoring current to prevent burn out. In this code (written in Arduino style), you set everything up and then control the RPM using the serial interface. It uses a generic class *MySimo* which is derived from Simo (and therefore inherits all the good bits ).
